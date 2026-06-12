@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Screeningverktyg – Beslutsstöd för offentlig sektor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2744;
+    --navy-mid: #1a3a5c;
+    --navy-light: #2a5080;
+    --gold: #c8992a;
+    --gold-light: #e8b94a;
+    --gold-pale: #fdf4e3;
+    --cream: #fafaf7;
+    --white: #ffffff;
+    --gray-100: #f4f4f0;
+    --gray-200: #e8e8e2;
+    --gray-400: #9c9c90;
+    --gray-600: #5c5c52;
+    --gray-800: #2c2c24;
+    --teal: #0e6b5e;
+    --teal-light: #e0f2ee;
+    --red: #8b2020;
+    --red-light: #fceaea;
+    --amber: #7a4f0a;
+    --amber-light: #fff3e0;
+    --green: #1a5c2a;
+    --green-light: #e8f5ec;
+    --radius: 8px;
+    --radius-lg: 14px;
+    --shadow: 0 2px 16px rgba(15,39,68,0.10);
+    --shadow-sm: 0 1px 4px rgba(15,39,68,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--gray-800);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--navy);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--gold);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--gold);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--navy);
+    font-weight: 400;
+  }
+  .logo-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 0.01em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .nav-steps {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .nav-step {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-step .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .nav-step.active {
+    color: var(--white);
+    background: rgba(200,153,42,0.2);
+  }
+  .nav-step.active .step-num {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .nav-step.done {
+    color: rgba(255,255,255,0.7);
+  }
+  .nav-step.done .step-num {
+    background: var(--teal);
+    color: white;
+  }
+  .nav-step:hover:not(.active) {
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* MAIN LAYOUT */
+  .main-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PAGE TITLE */
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+  }
+  .page-subtitle {
+    color: var(--gray-600);
+    font-size: 15px;
+    margin-bottom: 2rem;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .card + .card { margin-top: 1rem; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title svg { color: var(--gold); }
+
+  /* INTRO SCREEN */
+  .intro-hero {
+    background: var(--navy);
+    border-radius: var(--radius-lg);
+    padding: 3rem;
+    color: var(--white);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 30px solid rgba(200,153,42,0.15);
+  }
+  .intro-hero::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 20px solid rgba(200,153,42,0.08);
+  }
+  .intro-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 34px;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    max-width: 600px;
+    line-height: 1.3;
+  }
+  .intro-hero p {
+    color: rgba(255,255,255,0.75);
+    max-width: 560px;
+    font-size: 15px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+  .hero-chip {
+    background: rgba(200,153,42,0.15);
+    border: 1px solid rgba(200,153,42,0.3);
+    color: var(--gold-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    padding: 10px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-secondary:hover { background: var(--navy); color: white; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .info-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    border-top: 3px solid var(--gold);
+  }
+  .info-card-icon {
+    width: 40px; height: 40px;
+    background: var(--gold-pale);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+  .info-card h3 { font-size: 14px; font-weight: 500; color: var(--navy); margin-bottom: 4px; }
+  .info-card p { font-size: 13px; color: var(--gray-600); }
+
+  /* PROCESS MODEL SCREEN */
+  .process-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .process-step {
+    display: flex;
+    gap: 1.5rem;
+    position: relative;
+  }
+  .process-step::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 48px;
+    width: 2px;
+    height: calc(100% - 24px);
+    background: var(--gray-200);
+  }
+  .process-step:last-child::after { display: none; }
+  .step-circle {
+    width: 42px; height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+  .step-circle.gate { background: var(--gold); color: var(--navy); }
+  .step-circle.done-step { background: var(--teal); }
+  .step-body {
+    flex: 1;
+    padding-bottom: 1.5rem;
+  }
+  .step-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+    margin-bottom: 2px;
+  }
+  .step-title { font-size: 15px; font-weight: 500; color: var(--navy); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--gray-600); }
+  .step-gate {
+    margin-top: 8px;
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+    padding: 8px 12px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 13px;
+    color: var(--amber);
+  }
+  .gate-options {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gate-btn {
+    padding: 5px 14px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+  .gate-yes { background: var(--teal-light); color: var(--teal); }
+  .gate-no { background: var(--red-light); color: var(--red); }
+
+  /* CRITERIA SCREEN */
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 700px) {
+    .criteria-grid { grid-template-columns: 1fr; }
+    .nav-steps { display: none; }
+    .intro-hero h1 { font-size: 24px; }
+  }
+  .criterion-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+  }
+  .criterion-card.selected { border-color: var(--navy); background: #f7f9fc; }
+  .criterion-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .criterion-name { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .criterion-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .tag-legal { background: #e8f0fe; color: #1a56a4; }
+  .tag-tech { background: var(--teal-light); color: var(--teal); }
+  .tag-ethical { background: #f3e8fd; color: #6b21a8; }
+  .tag-usability { background: var(--amber-light); color: var(--amber); }
+  .criterion-desc { font-size: 12px; color: var(--gray-600); margin-bottom: 12px; }
+  .weight-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .weight-row input[type=range] {
+    flex: 1;
+    accent-color: var(--navy);
+    height: 4px;
+  }
+  .weight-val {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--navy);
+    min-width: 36px;
+    text-align: right;
+  }
+  .weight-label { font-size: 11px; color: var(--gray-400); }
+  .total-weight-bar {
+    background: var(--gray-100);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 1rem;
+  }
+  .total-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--gray-200);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .total-bar-fill {
+    height: 100%;
+    background: var(--navy);
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .total-bar-fill.over { background: var(--red); }
+  .total-bar-fill.ok { background: var(--teal); }
+
+  /* COMPARISON SCREEN */
+  .model-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 700px) { .model-cards { grid-template-columns: 1fr; } }
+  .model-card {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    transition: all 0.2s;
+  }
+  .model-card.best { border-color: var(--gold); background: #fffdf5; }
+  .model-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+  .badge-a { background: #e8f0fe; color: #1a56a4; }
+  .badge-b { background: var(--teal-light); color: var(--teal); }
+  .badge-c { background: #f3e8fd; color: #6b21a8; }
+  .best-badge { background: var(--gold-pale); color: var(--amber); }
+  .model-name { font-size: 16px; font-weight: 500; color: var(--navy); margin-bottom: 2px; }
+  .model-sub { font-size: 12px; color: var(--gray-400); margin-bottom: 1rem; }
+  .score-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .score-sub { font-size: 12px; color: var(--gray-400); margin-bottom: 1rem; }
+  .criterion-bars { display: flex; flex-direction: column; gap: 6px; }
+  .crit-bar-row { display: flex; flex-direction: column; gap: 2px; }
+  .crit-bar-label { font-size: 11px; color: var(--gray-600); display: flex; justify-content: space-between; }
+  .crit-bar-track {
+    height: 6px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .crit-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .fill-a { background: #4a7fe0; }
+  .fill-b { background: var(--teal); }
+  .fill-c { background: #9b5de5; }
+
+  /* RADAR / COMPARISON TABLE */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .comparison-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--gray-100);
+    color: var(--navy);
+    font-weight: 500;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .comparison-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: top;
+  }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .score-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .score-pill {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 42px;
+    text-align: center;
+  }
+  .pill-high { background: var(--green-light); color: var(--green); }
+  .pill-mid { background: var(--amber-light); color: var(--amber); }
+  .pill-low { background: var(--red-light); color: var(--red); }
+  .mini-bar {
+    flex: 1;
+    height: 5px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    overflow: hidden;
+    max-width: 80px;
+  }
+  .mini-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* RISK VIEW */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .risk-card {
+    border-radius: var(--radius);
+    padding: 1rem;
+    border-left: 4px solid;
+  }
+  .risk-high { background: var(--red-light); border-color: #c0392b; }
+  .risk-mid { background: var(--amber-light); border-color: var(--gold); }
+  .risk-low { background: var(--green-light); border-color: var(--teal); }
+  .risk-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .risk-title { font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 3px; }
+  .risk-desc { font-size: 12px; color: var(--gray-600); }
+
+  /* DECISION LOG */
+  .log-entry {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 8px;
+  }
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .log-key { font-size: 12px; font-weight: 500; color: var(--navy); }
+  .log-time { font-size: 11px; color: var(--gray-400); }
+  .log-val { font-size: 13px; color: var(--gray-600); }
+  .log-section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .export-box {
+    background: var(--navy);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .export-box h3 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .export-box p { font-size: 13px; color: rgba(255,255,255,0.65); }
+  .btn-export {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-export:hover { background: var(--gold-light); }
+
+  /* FORM ELEMENTS */
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-800);
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--navy); }
+  .form-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--gray-800);
+    cursor: pointer;
+  }
+  .form-select:focus { outline: none; border-color: var(--navy); }
+  .form-hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-info { background: #e8f0fe; color: #1a4fa0; border-left: 3px solid #4a7fe0; }
+  .alert-warn { background: var(--amber-light); color: var(--amber); border-left: 3px solid var(--gold); }
+  .alert-success { background: var(--green-light); color: var(--green); border-left: 3px solid var(--teal); }
+  .alert-icon { font-size: 16px; margin-top: 1px; }
+
+  /* NAV BOTTOM */
+  .nav-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+  }
+
+  /* TABS */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--gray-600);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-icon {
+    width: 16px; height: 16px;
+    background: var(--gray-200);
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--gray-600);
+    cursor: help;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+  /* SCORE METER */
+  .score-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .meter-track {
+    flex: 1;
+    height: 10px;
+    background: var(--gray-100);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.6s ease;
+  }
+
+  /* SUMMARY VY */
+  .recommendation-box {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    color: white;
+    margin-bottom: 1.5rem;
+  }
+  .rec-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-light); margin-bottom: 8px; }
+  .rec-title { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; margin-bottom: 8px; }
+  .rec-score { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 1.25rem; }
+  .rec-disclaimer {
+    background: rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    border-left: 3px solid var(--gold);
+  }
+
+  /* PROCESS MODEL VISUALIZATION */
+  .process-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .pv-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .pv-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 44px;
+    min-width: 44px;
+  }
+  .pv-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 1;
+  }
+  .pv-line {
+    width: 2px;
+    flex: 1;
+    min-height: 24px;
+    background: var(--gray-200);
+  }
+  .pv-body {
+    flex: 1;
+    padding: 0 0 1.5rem 0.75rem;
+  }
+  .pv-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); margin-bottom: 2px; }
+  .pv-title { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .pv-desc { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+  .pv-gate-card {
+    margin-top: 8px;
+    background: var(--gold-pale);
+    border: 1px solid rgba(200,153,42,0.3);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--amber);
+  }
+  .pv-split {
+    display: flex;
+    gap: 1rem;
+    margin-top: 8px;
+  }
+  .pv-branch {
+    flex: 1;
+    background: var(--gray-100);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+  .pv-branch.yes { background: var(--teal-light); color: var(--teal); border-left: 3px solid var(--teal); }
+  .pv-branch.no { background: var(--red-light); color: var(--red); border-left: 3px solid var(--red); }
+  .pv-branch strong { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">AI</div>
+      <div>
+        <div class="logo-text">Beslutsstöd</div>
+        <div class="logo-sub">AI-screening · Offentlig sektor</div>
+      </div>
+    </div>
+    <nav class="nav-steps" id="navSteps">
+      <button class="nav-step active" onclick="goTo(0)">
+        <span class="step-num">1</span> Start
+      </button>
+      <button class="nav-step" onclick="goTo(1)">
+        <span class="step-num">2</span> Processmodell
+      </button>
+      <button class="nav-step" onclick="goTo(2)">
+        <span class="step-num">3</span> Kriterier
+      </button>
+      <button class="nav-step" onclick="goTo(3)">
+        <span class="step-num">4</span> Jämförelse
+      </button>
+      <button class="nav-step" onclick="goTo(4)">
+        <span class="step-num">5</span> Beslut
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-content">
+
+  <!-- SCREEN 0: INTRO -->
+  <section class="screen active" id="screen0">
+    <div class="intro-hero">
+      <h1>Beslutsstöd för AI-baserade screeningverktyg</h1>
+      <p>Hjälper offentliga organisationer att strukturera, jämföra och dokumentera krav inför eventuell upphandling eller införande av AI-stöd i rekrytering.</p>
+      <div class="hero-chips">
+        <span class="hero-chip">MCDM-baserat</span>
+        <span class="hero-chip">EU AI Act</span>
+        <span class="hero-chip">LOU-anpassat</span>
+        <span class="hero-chip">Beslutslogg</span>
+        <span class="hero-chip">Mänsklig kontroll</span>
+      </div>
+      <button class="btn-primary" onclick="goTo(1)">Starta utvärdering →</button>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">📋</div>
+        <h3>Vad är detta?</h3>
+        <p>En webbapplikation som hjälper rekryteringsansvariga och upphandlare att jämföra AI-baserade screeningverktyg systematiskt – med kriterier, viktning och beslutslogg.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">⚖️</div>
+        <h3>Vad gör det inte?</h3>
+        <p>Verktyget väljer inte kandidater, rekommenderar inte ett visst system och ersätter inte mänskligt omdöme. Det skapar ett strukturerat beslutsunderlag.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">🏛️</div>
+        <h3>För vem?</h3>
+        <p>HR-funktioner, rekryteringsansvariga och upphandlare i offentlig sektor som behöver hantera anskaffning av AI-verktyg ansvarsfullt och dokumenterat.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">🔄</div>
+        <h3>Så fungerar det</h3>
+        <p>Följ processmodellens sex steg, fyll i och vikta kriterier, jämför Modell A, B och C, och få en beslutslogg du kan exportera som underlag.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Om de tre modellerna</div>
+      <p style="font-size:13px; color:var(--gray-600); margin-bottom:1rem;">Modell A, B och C representerar tre typiska kategorier av AI-baserade screeningverktyg på marknaden – inspirerade av verkliga leverantörslösningar (t.ex. Tengai, Hubert). De är inte riktiga produkter, utan simulerar hur en offentlig organisation kan jämföra leverantörsalternativ.</p>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:0.75rem;">
+        <div style="padding:0.75rem; background:var(--gray-100); border-radius:var(--radius);">
+          <span class="model-badge badge-a">Modell A</span>
+          <p style="font-size:12px; color:var(--gray-600); margin-top:4px;">Textbaserad CV-analys och nyckelordsmatching. Hög effektivitet, måttlig transparens.</p>
+        </div>
+        <div style="padding:0.75rem; background:var(--gray-100); border-radius:var(--radius);">
+          <span class="model-badge badge-b">Modell B</span>
+          <p style="font-size:12px; color:var(--gray-600); margin-top:4px;">Konversationsbaserat urval (chatbot-intervju). Hög transparens, kräver mer kandidattid.</p>
+        </div>
+        <div style="padding:0.75rem; background:var(--gray-100); border-radius:var(--radius);">
+          <span class="model-badge badge-c">Modell C</span>
+          <p style="font-size:12px; color:var(--gray-600); margin-top:4px;">Kombinerat system med kravprofilsmatchning och bias-filter. Bäst integration, högre kostnad.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bottom">
+      <span style="font-size:13px; color:var(--gray-400);">Steg 1 av 5 – Introduktion</span>
+      <button class="btn-primary" onclick="goTo(1)">Nästa: Processmodell →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: PROCESSMODELL -->
+  <section class="screen" id="screen1">
+    <p class="page-title">Processmodell</p>
+    <p class="page-subtitle">Följ stegen nedan för att avgöra om AI-baserad screening är relevant för din rekryteringssituation.</p>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">ℹ️</span>
+      <span>Processmodellen hjälper organisationen att förstå sin urvalsprocess <strong>innan</strong> ett AI-verktyg övervägs. Inte alla rekryteringar behöver AI-stöd.</span>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Beskriv din rekryteringssituation</div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Verksamhetsområde</label>
+          <select class="form-select" id="domainSelect" onchange="updateProcess()">
+            <option value="">Välj område...</option>
+            <option value="vard">Vård och omsorg</option>
+            <option value="utbildning">Utbildning</option>
+            <option value="admin">Administration/kontorsarbete</option>
+            <option value="teknik">Teknik/IT</option>
+            <option value="ovrigt">Övrigt</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Förväntad ansökningsvolym</label>
+          <select class="form-select" id="volumeSelect" onchange="updateProcess()">
+            <option value="">Välj volym...</option>
+            <option value="low">Låg (färre än 30 ansökningar)</option>
+            <option value="mid">Medel (30–100 ansökningar)</option>
+            <option value="high">Hög (fler än 100 ansökningar)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Processteg</div>
+      <div class="process-visual" id="processFlow">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <div id="processRecommendation" style="display:none;"></div>
+
+    <div class="nav-bottom">
+      <button class="btn-ghost" onclick="goTo(0)">← Tillbaka</button>
+      <button class="btn-primary" onclick="goTo(2)">Nästa: Kriterier →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: KRITERIER & VIKTNING -->
+  <section class="screen" id="screen2">
+    <p class="page-title">Kriteriematris och viktning</p>
+    <p class="page-subtitle">Välj vilka kriterier som är relevanta och ange hur viktiga de är i din beslutssituation. Summan bör uppgå till 100%.</p>
+
+    <div class="alert alert-warn">
+      <span class="alert-icon">⚠️</span>
+      <span>Viktningen ska vara explicit och motiverbar. Olika organisationer kan prioritera olika kriterier – det viktiga är att prioriteringen dokumenteras.</span>
+    </div>
+
+    <div id="criteriaGrid" class="criteria-grid"></div>
+
+    <div class="total-weight-bar" id="totalWeightBar">
+      <span style="font-size:13px; color:var(--navy); font-weight:500;">Total viktning:</span>
+      <div class="total-bar-track">
+        <div class="total-bar-fill" id="totalBarFill" style="width:0%"></div>
+      </div>
+      <span id="totalWeightVal" style="font-size:15px; font-weight:500; color:var(--navy); min-width:48px; text-align:right;">0%</span>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-ghost" onclick="goTo(1)">← Tillbaka</button>
+      <button class="btn-primary" onclick="goTo(3)">Nästa: Jämförelse →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: JÄMFÖRELSE -->
+  <section class="screen" id="screen3">
+    <p class="page-title">Jämförelse av alternativ</p>
+    <p class="page-subtitle">Baserat på dina kriterier och viktningar – här är hur Modell A, B och C presterar.</p>
+
+    <div id="modelCardsContainer" class="model-cards"></div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('tabTable', this)">Detaljerad jämförelse</button>
+      <button class="tab-btn" onclick="switchTab('tabRisk', this)">Riskanalys</button>
+      <button class="tab-btn" onclick="switchTab('tabStrengths', this)">Styrkor och svagheter</button>
+    </div>
+
+    <div id="tabTable" class="tab-panel active">
+      <div class="card">
+        <table class="comparison-table" id="comparisonTable"></table>
+      </div>
+    </div>
+
+    <div id="tabRisk" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Riskbedömning per alternativ</div>
+        <div id="riskContent"></div>
+      </div>
+    </div>
+
+    <div id="tabStrengths" class="tab-panel">
+      <div class="card">
+        <div id="strengthsContent"></div>
+      </div>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-ghost" onclick="goTo(2)">← Tillbaka</button>
+      <button class="btn-primary" onclick="goTo(4)">Nästa: Beslut och logg →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: BESLUT & LOGG -->
+  <section class="screen" id="screen4">
+    <p class="page-title">Beslut och beslutslogg</p>
+    <p class="page-subtitle">Dokumentera bedömningen. Beslutsloggen visar hur analysen genomfördes och varför ett alternativ framstår som starkast.</p>
+
+    <div id="recommendationBox"></div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Motivering och kommentar</div>
+      <div class="form-group">
+        <label class="form-label">Beslutsfattarens kommentar</label>
+        <textarea class="form-input" id="decisionComment" rows="3" placeholder="Skriv en kort motivering till er bedömning och eventuella reservationer..."></textarea>
+        <p class="form-hint">Denna text inkluderas i beslutsloggen och det exporterade underlaget.</p>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Ansvarig beslutsfattare</label>
+          <input class="form-input" id="decisionMaker" type="text" placeholder="Namn/funktion...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Datum</label>
+          <input class="form-input" id="decisionDate" type="date">
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Beslutslogg</div>
+      <p class="log-section-title">Rekryteringssituation</p>
+      <div id="logSituation"></div>
+      <p class="log-section-title">Kriterier och viktning</p>
+      <div id="logCriteria"></div>
+      <p class="log-section-title">Jämförelseresultat</p>
+      <div id="logResults"></div>
+      <p class="log-section-title">Identifierade risker</p>
+      <div id="logRisks"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Illustrativ tidsåtgång i inledande urvalsfas</div>
+      <p style="font-size:13px; color:var(--gray-600); margin-bottom:1rem;">Ange uppskattad tidsåtgång för att illustrera potentiell effektivisering. Detta är ett pedagogiskt räkneexempel, inte ett empiriskt bevisat utfall.</p>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Manuell process (T₀), timmar</label>
+          <input class="form-input" id="t0Input" type="number" value="12" min="0" step="0.5" oninput="calcTime()">
+          <p class="form-hint">Ex: 180 ansökningar × ca 3,5 min ≈ 10,5 h + dokumentation</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Med stöd av beslutsstödet (T₁), timmar</label>
+          <input class="form-input" id="t1Input" type="number" value="7" min="0" step="0.5" oninput="calcTime()">
+          <p class="form-hint">Tidigare filtrering mot ska-krav + löpande dokumentation</p>
+        </div>
+      </div>
+      <div class="total-weight-bar" style="margin-top:0;">
+        <span style="font-size:13px; color:var(--navy); font-weight:500;">Beräknad tidsreduktion:</span>
+        <div class="total-bar-track">
+          <div class="total-bar-fill ok" id="timeBarFill" style="width:42%"></div>
+        </div>
+        <span id="timeReduction" style="font-size:15px; font-weight:500; color:var(--navy); min-width:56px; text-align:right;">41,7 %</span>
+      </div>
+      <p style="font-size:12px; color:var(--gray-400); margin-top:8px;">R = ((T₀ − T₁) / T₀) × 100. Värdena är uppskattningar i ett mockdata-scenario och bygger inte på mätning i skarp drift.</p>
+    </div>
+
+    <div class="export-box">
+      <div>
+        <h3>Exportera beslutsunderlag</h3>
+        <p>Genererar ett fullständigt PDF-liknande textunderlag med beslutslogg, kriterier, viktningar och jämförelseresultat.</p>
+      </div>
+      <button class="btn-export" onclick="exportLog()">Exportera underlag ↓</button>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="btn-ghost" onclick="goTo(3)">← Tillbaka</button>
+      <button class="btn-secondary" onclick="goTo(0)">Starta ny utvärdering</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const CRITERIA = [
+  {
+    id:'validity', name:'Prediktiv validitet', tag:'tech', tagLabel:'Teknisk kvalitet',
+    desc:'Mäter systemet faktiskt det som är relevant för jobbet? Finns dokumentation om träffsäkerhet?',
+    weight:15,
+    scores:{A:65, B:70, C:80},
+    risks:{A:'Begränsad extern validering dokumenterad.', B:'Viss validering finns men ej peer-reviewed.', C:'Leverantören tillhandahåller valideringsrapporter.'},
+    tips:'Begär valideringsrapporter från leverantören. Fråga specifikt om prediktiv validitet mot arbetsprestation.'
+  },
+  {
+    id:'reliability', name:'Reliabilitet', tag:'tech', tagLabel:'Teknisk kvalitet',
+    desc:'Ger systemet stabila resultat vid liknande indata? Testas mot formatvariationer?',
+    weight:15,
+    scores:{A:60, B:75, C:78},
+    risks:{A:'Format-känslighet dokumenterad i forskning.', B:'Konversationsformat ger mer stabila svar.', C:'Inbyggd normalisering minskar formatpåverkan.'},
+    tips:'Testa med samma kandidatinformation i olika format (PDF, Word, plain text).'
+  },
+  {
+    id:'bias', name:'Biasrisk', tag:'ethical', tagLabel:'Etik/rättvisa',
+    desc:'Har leverantören testat systemet för diskriminerande effekter? Finns bias-audit dokumenterad?',
+    weight:20,
+    scores:{A:55, B:65, C:82},
+    risks:{A:'Ingen publik bias-audit. Träningsdata okänd.', B:'Bias-testning kommuniceras men detaljer saknas.', C:'Extern bias-audit utförd. Dokumentation tillgänglig.'},
+    tips:'Kräv att leverantören redovisar hur bias-testning genomförts och vilka grupper som testats.'
+  },
+  {
+    id:'transparency', name:'Transparens', tag:'legal', tagLabel:'Rättslig grund',
+    desc:'Kan leverantören förklara vilka faktorer systemet värderar? Kan ett beslut motiveras för en kandidat?',
+    weight:15,
+    scores:{A:50, B:85, C:72},
+    risks:{A:'Proprietär algoritm. Svårförklarligt beslut.', B:'Hög förklarbarhet tack vare konversationsformat.', C:'Delvis öppen förklaringsmodell.'},
+    tips:'EU AI Act kräver mänsklig förklaring vid högriskbeslut. Testa om leverantören kan ge kandidatspecifik förklaring.'
+  },
+  {
+    id:'oversight', name:'Mänsklig kontroll', tag:'legal', tagLabel:'Rättslig grund',
+    desc:'Kan rekryteraren granska, ifrågasätta och åsidosätta systemets rekommendation?',
+    weight:15,
+    scores:{A:70, B:80, C:75},
+    risks:{A:'Möjlig automation bias vid hög volym.', B:'Tydlig mänsklig överstyrningsfunktion.', C:'Konfigurerbara tröskelgränser för mänsklig granskning.'},
+    tips:'Se till att slutbeslutet alltid fattas av en människa. Systemet ska stödja, inte ersätta, professionellt omdöme.'
+  },
+  {
+    id:'documentation', name:'Dokumentation', tag:'legal', tagLabel:'Rättslig grund',
+    desc:'Kan leverantören visa riskhantering, datakvalitet och teknisk dokumentation enligt EU AI Act?',
+    weight:10,
+    scores:{A:55, B:68, C:88},
+    risks:{A:'Begränsad teknisk dokumentation tillgänglig.', B:'Grundläggande dokumentation. Saknar riskregister.', C:'Fullständig teknisk dokumentation och riskregister.'},
+    tips:'LOU och EU AI Act kräver spårbar dokumentation. Begär teknisk dokumentation och riskhanteringsplan.'
+  },
+  {
+    id:'integration', name:'Integration', tag:'usability', tagLabel:'Användbarhet',
+    desc:'Kan systemet integreras med befintliga HR-system (t.ex. Visma Recruit)? Vilka API:er stöds?',
+    weight:5,
+    scores:{A:60, B:50, C:85},
+    risks:{A:'Begränsad API-dokumentation.', B:'Kräver separat inloggning och manuell dataöverföring.', C:'Nativt API stödjer Visma och vanliga ATS-system.'},
+    tips:'Räkna in integrationskostnad och risk för dubbelarbete i den totala bedömningen.'
+  },
+  {
+    id:'datalagring', name:'Datalagring och leverantörsstabilitet', tag:'legal', tagLabel:'Rättslig grund',
+    desc:'Var lagras kandidatdata (inom/utanför EU)? Är leverantören långsiktigt stabil? (Kriterium som lyftes av respondent R2.)',
+    weight:5,
+    scores:{A:70, B:60, C:65},
+    risks:{A:'Datalagring inom EU bekräftad, men begränsad info om leverantörens långsiktighet.', B:'Servrar delvis utanför EU. GDPR-överföring oklar.', C:'EU-lagring och etablerad leverantör, men hög inlåsningsrisk.'},
+    tips:'I offentlig upphandling är datalokalisering inom EU och leverantörens överlevnad ofta avgörande – men diskuteras sällan tillsammans med AI:s tekniska egenskaper.'
+  },
+];
+
+const MODELS = {
+  A: {name:'Modell A', sub:'Textbaserad CV-analys', badge:'badge-a', barClass:'fill-a'},
+  B: {name:'Modell B', sub:'Konversationsbaserat urval', badge:'badge-b', barClass:'fill-b'},
+  C: {name:'Modell C', sub:'Kombinerat system', badge:'badge-c', barClass:'fill-c'},
+};
+
+const PROCESS_STEPS = [
+  {num:'1', type:'normal', tag:'Förberedelse', title:'Identifiera rekryteringsbehov', desc:'Bestäm vilken tjänst som ska tillsättas och vilka formella krav som gäller (utbildning, legitimation, erfarenhet, språk).'},
+  {num:'2', type:'gate', tag:'Volymanalys', title:'Definiera urvalsproblem', desc:'Hur många ansökningar förväntas, och hur stor andel uppfyller grundkraven? Exempelscenario: 180 ansökningar inkommer, varav cirka 35 uppfyller ska-kraven – en typisk volymrekrytering inom vård och omsorg.', gate:'Beslutspunkt: Är ansökningsvolymen tillräckligt hög för att motivera ett digitalt screeningverktyg?', yes:'Gå vidare till kravanalys', no:'Använd strukturerad manuell process'},
+  {num:'3', type:'normal', tag:'Kravanalys', title:'Fastställ ska-krav och bör-krav', desc:'Separera absoluta krav (ska-krav) från meriterande krav (bör-krav). Identifiera vilka faktorer som INTE får påverka urvalet.'},
+  {num:'4', type:'gate', tag:'Lämplighet', title:'Bedöm om AI-screening är relevant', desc:'Är grundkraven tydliga nog för maskintolkning? Kan mänsklig kontroll garanteras?', gate:'Beslutspunkt: Är förutsättningarna uppfyllda för att AI-baserad screening kan användas rättssäkert?', yes:'Fortsätt med beslutsstödet', no:'Förbättra kravprofilen eller välj manuell process'},
+  {num:'5', type:'normal', tag:'Beslutsstöd', title:'Jämför lösningar i webbapplikationen', desc:'Använd kriteriematrisen för att jämföra Modell A, B och C systematiskt mot organisationens krav och prioriteringar.'},
+  {num:'6', type:'done', tag:'Dokumentation', title:'Dokumentera och motivera beslutet', desc:'Skapa beslutslogg med kriterier, viktningar, jämförelseresultat och mänsklig motivering.'},
+];
+
+let currentScreen = 0;
+let criteriaWeights = {};
+CRITERIA.forEach(c => criteriaWeights[c.id] = c.weight);
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach((s,i) => {
+    s.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.nav-step').forEach((btn, i) => {
+    btn.classList.remove('active','done');
+    if (i === n) btn.classList.add('active');
+    else if (i < n) btn.classList.add('done');
+  });
+  currentScreen = n;
+  if (n === 2) renderCriteria();
+  if (n === 3) renderComparison();
+  if (n === 4) renderDecisionLog();
+  window.scrollTo(0,0);
+}
+
+function renderProcessFlow() {
+  const el = document.getElementById('processFlow');
+  let html = '';
+  PROCESS_STEPS.forEach((s, i) => {
+    const isLast = i === PROCESS_STEPS.length - 1;
+    let circleClass = 'pv-circle';
+    if (s.type === 'gate') circleClass += '" style="background:var(--gold);color:var(--navy)';
+    else if (s.type === 'done') circleClass += '" style="background:var(--teal);color:white';
+    else circleClass += '" style="background:var(--navy);color:white';
+    html += `<div class="pv-step">
+      <div class="pv-connector">
+        <div class="${circleClass}">${s.num}</div>
+        ${!isLast ? '<div class="pv-line"></div>' : ''}
+      </div>
+      <div class="pv-body">
+        <div class="pv-tag">${s.tag}</div>
+        <div class="pv-title">${s.title}</div>
+        <div class="pv-desc">${s.desc}</div>`;
+    if (s.gate) {
+      html += `<div class="pv-gate-card">🔀 ${s.gate}</div>
+        <div class="pv-split">
+          <div class="pv-branch yes"><strong>Ja →</strong>${s.yes}</div>
+          <div class="pv-branch no"><strong>Nej →</strong>${s.no}</div>
+        </div>`;
+    }
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function updateProcess() {
+  const domain = document.getElementById('domainSelect').value;
+  const volume = document.getElementById('volumeSelect').value;
+  const box = document.getElementById('processRecommendation');
+  if (domain && volume) {
+    box.style.display = 'block';
+    let msg = '', cls = 'alert-info';
+    if (volume === 'low') {
+      msg = '📊 Med låg ansökningsvolym rekommenderas strukturerad manuell process. AI-baserad screening är sannolikt inte kostnadseffektivt eller nödvändigt.';
+      cls = 'alert-warn';
+    } else if (volume === 'high' && (domain === 'vard' || domain === 'utbildning')) {
+      msg = '✅ Hög volym inom ' + (domain === 'vard' ? 'vård och omsorg' : 'utbildning') + ' är ett typiskt scenario där AI-baserad screening kan vara relevant – förutsatt att grundkraven är tydliga och mänsklig kontroll säkerställs.';
+      cls = 'alert-success';
+    } else {
+      msg = '🔍 Medel- till hög volym. Utvärdera noggrant om grundkraven är tillräckligt konkreta för maskintolkning innan ett AI-verktyg övervägs.';
+    }
+    box.innerHTML = `<div class="alert ${cls}" style="margin-top:1rem;"><span>${msg}</span></div>`;
+  }
+}
+
+function renderCriteria() {
+  const grid = document.getElementById('criteriaGrid');
+  let html = '';
+  CRITERIA.forEach(c => {
+    const tagColors = {tech:'tag-tech', legal:'tag-legal', ethical:'tag-ethical', usability:'tag-usability'};
+    html += `<div class="criterion-card" id="card-${c.id}">
+      <div class="criterion-header">
+        <span class="criterion-name">${c.name}</span>
+        <span class="criterion-tag ${tagColors[c.tag]}">${c.tagLabel}</span>
+      </div>
+      <div class="criterion-desc">${c.desc}</div>
+      <div class="weight-row">
+        <span class="weight-label">Vikt:</span>
+        <input type="range" min="0" max="40" step="5" value="${criteriaWeights[c.id]}" 
+          oninput="updateWeight('${c.id}', this.value)" id="range-${c.id}">
+        <span class="weight-val" id="wval-${c.id}">${criteriaWeights[c.id]}%</span>
+      </div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+  updateTotalWeight();
+}
+
+function updateWeight(id, val) {
+  criteriaWeights[id] = parseInt(val);
+  document.getElementById('wval-'+id).textContent = val + '%';
+  updateTotalWeight();
+}
+
+function updateTotalWeight() {
+  const total = Object.values(criteriaWeights).reduce((a,b)=>a+b,0);
+  const fill = document.getElementById('totalBarFill');
+  const val = document.getElementById('totalWeightVal');
+  fill.style.width = Math.min(total, 100) + '%';
+  val.textContent = total + '%';
+  if (total > 100) { fill.classList.add('over'); fill.classList.remove('ok'); }
+  else if (total === 100) { fill.classList.add('ok'); fill.classList.remove('over'); }
+  else { fill.classList.remove('over','ok'); }
+}
+
+function calcScores() {
+  const scores = {A:0, B:0, C:0};
+  let totalW = Object.values(criteriaWeights).reduce((a,b)=>a+b,0);
+  if (totalW === 0) totalW = 1;
+  CRITERIA.forEach(c => {
+    const w = criteriaWeights[c.id] / totalW;
+    scores.A += c.scores.A * w;
+    scores.B += c.scores.B * w;
+    scores.C += c.scores.C * w;
+  });
+  return {
+    A: Math.round(scores.A),
+    B: Math.round(scores.B),
+    C: Math.round(scores.C)
+  };
+}
+
+function renderComparison() {
+  const scores = calcScores();
+  const best = Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+
+  // Model cards
+  const container = document.getElementById('modelCardsContainer');
+  let html = '';
+  ['A','B','C'].forEach(m => {
+    const isBest = m === best;
+    html += `<div class="model-card ${isBest?'best':''}">
+      ${isBest ? '<span class="model-badge best-badge">⭐ Starkast enligt dina vikter</span><br>' : ''}
+      <span class="model-badge ${MODELS[m].badge}">Modell ${m}</span>
+      <div class="model-name">${MODELS[m].name}</div>
+      <div class="model-sub">${MODELS[m].sub}</div>
+      <div class="score-display">${scores[m]}</div>
+      <div class="score-sub">av 100 poäng</div>
+      <div class="criterion-bars">`;
+    CRITERIA.slice(0,5).forEach(c => {
+      html += `<div class="crit-bar-row">
+        <div class="crit-bar-label"><span>${c.name}</span><span>${c.scores[m]}</span></div>
+        <div class="crit-bar-track"><div class="crit-bar-fill ${MODELS[m].barClass}" style="width:${c.scores[m]}%"></div></div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+
+  // Comparison table
+  const table = document.getElementById('comparisonTable');
+  let thead = `<thead><tr>
+    <th style="width:30%">Kriterium (vikt)</th>
+    <th>Modell A</th><th>Modell B</th><th>Modell C</th>
+  </tr></thead><tbody>`;
+  let tbody = '';
+  CRITERIA.forEach(c => {
+    const bestM = ['A','B','C'].reduce((a,b)=>c.scores[a]>c.scores[b]?a:b);
+    tbody += `<tr>
+      <td><strong style="color:var(--navy)">${c.name}</strong><br><span style="font-size:11px;color:var(--gray-400)">${criteriaWeights[c.id]}%</span></td>`;
+    ['A','B','C'].forEach(m => {
+      const s = c.scores[m];
+      const pillCls = s>=75?'pill-high':s>=60?'pill-mid':'pill-low';
+      const barColor = s>=75?'var(--teal)':s>=60?'var(--gold)':'var(--red)';
+      tbody += `<td><div class="score-cell">
+        <span class="score-pill ${pillCls}">${s}</span>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${s}%;background:${barColor}"></div></div>
+        ${m===bestM?'<span style="font-size:11px;color:var(--teal)">✓</span>':''}
+      </div></td>`;
+    });
+    tbody += '</tr>';
+  });
+  table.innerHTML = thead + tbody + '</tbody>';
+
+  // Risk content
+  const riskEl = document.getElementById('riskContent');
+  let riskHtml = '';
+  ['A','B','C'].forEach(m => {
+    riskHtml += `<p style="font-size:13px;font-weight:500;color:var(--navy);margin:1rem 0 0.5rem">Modell ${m} – ${MODELS[m].sub}</p>
+      <div class="risk-grid">`;
+    const highRisk = CRITERIA.filter(c => c.scores[m] < 60);
+    const midRisk = CRITERIA.filter(c => c.scores[m] >= 60 && c.scores[m] < 75);
+    const lowRisk = CRITERIA.filter(c => c.scores[m] >= 75);
+    highRisk.forEach(c => {
+      riskHtml += `<div class="risk-card risk-high"><div class="risk-label">Hög risk</div><div class="risk-title">${c.name}</div><div class="risk-desc">${c.risks[m]}</div></div>`;
+    });
+    midRisk.forEach(c => {
+      riskHtml += `<div class="risk-card risk-mid"><div class="risk-label">Måttlig risk</div><div class="risk-title">${c.name}</div><div class="risk-desc">${c.risks[m]}</div></div>`;
+    });
+    lowRisk.slice(0,2).forEach(c => {
+      riskHtml += `<div class="risk-card risk-low"><div class="risk-label">Låg risk</div><div class="risk-title">${c.name}</div><div class="risk-desc">${c.risks[m]}</div></div>`;
+    });
+    riskHtml += '</div>';
+  });
+  riskEl.innerHTML = riskHtml;
+
+  // Strengths
+  const strEl = document.getElementById('strengthsContent');
+  let strHtml = '';
+  ['A','B','C'].forEach(m => {
+    const strengths = CRITERIA.filter(c=>c.scores[m]>=75).map(c=>c.name);
+    const weaknesses = CRITERIA.filter(c=>c.scores[m]<60).map(c=>c.name);
+    strHtml += `<div style="margin-bottom:1.25rem">
+      <div style="font-size:14px;font-weight:500;color:var(--navy);margin-bottom:0.5rem">Modell ${m} – ${MODELS[m].sub}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div style="background:var(--green-light);border-radius:var(--radius);padding:0.75rem;">
+          <div style="font-size:11px;font-weight:500;color:var(--green);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Styrkor</div>
+          ${strengths.length ? strengths.map(s=>`<div style="font-size:12px;color:var(--gray-600);margin-bottom:2px">✓ ${s}</div>`).join('') : '<div style="font-size:12px;color:var(--gray-400)">Inga starka styrkor identifierade</div>'}
+        </div>
+        <div style="background:var(--red-light);border-radius:var(--radius);padding:0.75rem;">
+          <div style="font-size:11px;font-weight:500;color:var(--red);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Svagheter</div>
+          ${weaknesses.length ? weaknesses.map(w=>`<div style="font-size:12px;color:var(--gray-600);margin-bottom:2px">✗ ${w}</div>`).join('') : '<div style="font-size:12px;color:var(--gray-400)">Inga kritiska svagheter</div>'}
+        </div>
+      </div>
+    </div>`;
+  });
+  strEl.innerHTML = strHtml;
+}
+
+function renderDecisionLog() {
+  const scores = calcScores();
+  const best = Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+  const domain = document.getElementById('domainSelect');
+  const volume = document.getElementById('volumeSelect');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('decisionDate').value = today;
+
+  // Recommendation box
+  const recBox = document.getElementById('recommendationBox');
+  recBox.innerHTML = `<div class="recommendation-box">
+    <div class="rec-label">Rekommendation baserat på din viktning</div>
+    <div class="rec-title">Modell ${best} framstår som starkast</div>
+    <div class="rec-score">${MODELS[best].name} – ${MODELS[best].sub} · ${scores[best]} poäng av 100</div>
+    <div class="rec-disclaimer">⚠️ Detta är inte ett automatiserat beslut. Resultatet baseras på de kriterier och vikter du angett och ska granskas och motiveras av ansvariga beslutsfattare. Mänsklig kontroll krävs alltid.</div>
+  </div>`;
+
+  // Log situation
+  const sit = document.getElementById('logSituation');
+  const domainText = domain.options[domain.selectedIndex]?.text || '(ej angiven)';
+  const volText = volume.options[volume.selectedIndex]?.text || '(ej angiven)';
+  sit.innerHTML = `
+    <div class="log-entry"><div class="log-header"><span class="log-key">Verksamhetsområde</span></div><div class="log-val">${domainText}</div></div>
+    <div class="log-entry"><div class="log-header"><span class="log-key">Ansökningsvolym</span></div><div class="log-val">${volText}</div></div>
+    <div class="log-entry"><div class="log-header"><span class="log-key">Analysdatum</span></div><div class="log-val">${today}</div></div>`;
+
+  // Log criteria
+  const critEl = document.getElementById('logCriteria');
+  let critHtml = '';
+  const totalW = Object.values(criteriaWeights).reduce((a,b)=>a+b,0);
+  CRITERIA.forEach(c => {
+    critHtml += `<div class="log-entry">
+      <div class="log-header"><span class="log-key">${c.name}</span><span class="log-time">Vikt: ${criteriaWeights[c.id]}% (${(criteriaWeights[c.id]/totalW*100).toFixed(0)}% normaliserat)</span></div>
+      <div class="log-val">${c.desc}</div>
+    </div>`;
+  });
+  critEl.innerHTML = critHtml;
+
+  // Log results
+  const resEl = document.getElementById('logResults');
+  let resHtml = '';
+  ['A','B','C'].forEach(m => {
+    const isBest = m === best;
+    resHtml += `<div class="log-entry" style="${isBest?'border-color:var(--gold);background:var(--gold-pale)':''}">
+      <div class="log-header">
+        <span class="log-key">Modell ${m} – ${MODELS[m].sub}</span>
+        <span class="log-time">Totalpoäng: ${scores[m]}/100 ${isBest?'⭐':''}</span>
+      </div>
+      <div class="log-val">
+        ${CRITERIA.map(c=>`${c.name}: ${c.scores[m]}/100`).join(' · ')}
+      </div>
+    </div>`;
+  });
+  resEl.innerHTML = resHtml;
+
+  // Log risks
+  const riskEl = document.getElementById('logRisks');
+  let riskHtml = '';
+  ['A','B','C'].forEach(m => {
+    const highRisk = CRITERIA.filter(c=>c.scores[m]<60);
+    if (highRisk.length > 0) {
+      riskHtml += `<div class="log-entry">
+        <div class="log-header"><span class="log-key">Modell ${m} – Identifierade högriskområden</span></div>
+        <div class="log-val">${highRisk.map(c=>`${c.name}: ${c.risks[m]}`).join(' | ')}</div>
+      </div>`;
+    }
+  });
+  riskEl.innerHTML = riskHtml || '<div class="log-entry"><div class="log-val">Inga kritiska riskområden identifierade baserat på nuvarande viktning.</div></div>';
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function exportLog() {
+  const scores = calcScores();
+  const best = Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+  const comment = document.getElementById('decisionComment').value || '(ingen kommentar angiven)';
+  const maker = document.getElementById('decisionMaker').value || '(ej angiven)';
+  const date = document.getElementById('decisionDate').value;
+  const domain = document.getElementById('domainSelect');
+  const volume = document.getElementById('volumeSelect');
+
+  let txt = `BESLUTSUNDERLAG – AI-BASERADE SCREENINGVERKTYG
+Genererat: ${date}
+Ansvarig: ${maker}
+
+=================================================
+REKRYTERINGSSITUATION
+=================================================
+Verksamhetsområde: ${domain.options[domain.selectedIndex]?.text || '–'}
+Ansökningsvolym: ${volume.options[volume.selectedIndex]?.text || '–'}
+
+=================================================
+KRITERIER OCH VIKTNING
+=================================================
+`;
+  CRITERIA.forEach(c => {
+    txt += `${c.name}: ${criteriaWeights[c.id]}%\n  Beskrivning: ${c.desc}\n\n`;
+  });
+
+  txt += `=================================================
+JÄMFÖRELSERESULTAT
+=================================================
+Modell A (${MODELS.A.sub}): ${scores.A}/100
+Modell B (${MODELS.B.sub}): ${scores.B}/100
+Modell C (${MODELS.C.sub}): ${scores.C}/100
+
+Starkaste alternativ baserat på din viktning: Modell ${best}
+
+=================================================
+ILLUSTRATIV TIDSÅTGÅNG (INLEDANDE URVALSFAS)
+=================================================
+Manuell process (T0): ${document.getElementById('t0Input').value} timmar
+Med beslutsstöd (T1): ${document.getElementById('t1Input').value} timmar
+Beräknad tidsreduktion: ${document.getElementById('timeReduction').textContent}
+OBS: Illustrativt räkneexempel, ej empiriskt bevisat utfall.
+
+=================================================
+BESLUTSFATTARENS KOMMENTAR
+=================================================
+${comment}
+
+=================================================
+VIKTIGT FÖRBEHÅLL
+=================================================
+Detta underlag är ett beslutsstöd, inte ett automatiserat beslut.
+Slutlig bedömning ska alltid göras av ansvariga personer med
+hänsyn till organisationens specifika behov, rättsliga krav
+och mänskligt omdöme. EU AI Act och LOU ställer krav på
+spårbar dokumentation och mänsklig kontroll.
+`;
+
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `beslutslogg_AI_screening_${date}.txt`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function calcTime() {
+  const t0 = parseFloat(document.getElementById('t0Input').value) || 0;
+  const t1 = parseFloat(document.getElementById('t1Input').value) || 0;
+  const fill = document.getElementById('timeBarFill');
+  const out = document.getElementById('timeReduction');
+  if (t0 <= 0 || t1 > t0) {
+    out.textContent = '–';
+    fill.style.width = '0%';
+    return;
+  }
+  const r = ((t0 - t1) / t0) * 100;
+  out.textContent = r.toFixed(1).replace('.', ',') + ' %';
+  fill.style.width = Math.min(r, 100) + '%';
+}
+
+// INIT
+renderProcessFlow();
+updateTotalWeight();
+</script>
+</body>
+</html>
